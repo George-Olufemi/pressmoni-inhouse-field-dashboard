@@ -1,15 +1,8 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Camera,
-  Check,
-  Loader2,
-  Plus,
-  Save,
-  Trash2,
-} from "lucide-react";
+import { Camera, Check, Loader2, Plus, Save, Trash2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +19,7 @@ import { toast } from "@/components/ui/toast";
 
 import { useRegisterStore, type Dependant } from "@/store/registerStore";
 import { createMember } from "@/collection/register";
+import { uploadMemberImage } from "@/collection/register";
 
 // --- constants ---
 
@@ -64,11 +58,43 @@ const RELIGIONS = [
 ];
 
 const STATES = [
-  "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue",
-  "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu",
-  "FCT", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi",
-  "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun",
-  "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara",
+  "Abia",
+  "Adamawa",
+  "Akwa Ibom",
+  "Anambra",
+  "Bauchi",
+  "Bayelsa",
+  "Benue",
+  "Borno",
+  "Cross River",
+  "Delta",
+  "Ebonyi",
+  "Edo",
+  "Ekiti",
+  "Enugu",
+  "FCT",
+  "Gombe",
+  "Imo",
+  "Jigawa",
+  "Kaduna",
+  "Kano",
+  "Katsina",
+  "Kebbi",
+  "Kogi",
+  "Kwara",
+  "Lagos",
+  "Nasarawa",
+  "Niger",
+  "Ogun",
+  "Ondo",
+  "Osun",
+  "Oyo",
+  "Plateau",
+  "Rivers",
+  "Sokoto",
+  "Taraba",
+  "Yobe",
+  "Zamfara",
 ];
 
 // --- primitives ---
@@ -99,15 +125,8 @@ function Field({
 
 export default function RegisterTemplate() {
   const router = useRouter();
-  const {
-    form,
-    step,
-    setStep,
-    setField,
-    update,
-    setMemberImage,
-    reset,
-  } = useRegisterStore();
+  const { form, step, setStep, setField, update, setMemberImage, reset } =
+    useRegisterStore();
 
   const [isPending, setIsPending] = useState(false);
 
@@ -158,7 +177,10 @@ export default function RegisterTemplate() {
       return;
     }
     if (!p.firstName || !p.lastName) {
-      toast.add({ title: "Missing fields", description: "Add the member's name." });
+      toast.add({
+        title: "Missing fields",
+        description: "Add the member's name.",
+      });
       setStep(2);
       return;
     }
@@ -184,10 +206,10 @@ export default function RegisterTemplate() {
       setStep(6);
       return;
     }
-    if (!form.memberImage) {
+    if (!form.memberImage || !form.memberImage.startsWith("http")) {
       toast.add({
         title: "Photo required",
-        description: "Take the member's photo to continue.",
+        description: "Capture and upload the member's photo to continue.",
       });
       setStep(7);
       return;
@@ -201,13 +223,50 @@ export default function RegisterTemplate() {
     setIsPending(true);
     try {
       await createMember({
-        personalInformation: p,
-        contactInformation: c,
+        personalInformation: {
+          firstName: p.firstName,
+          middleName: p.middleName,
+          lastName: p.lastName,
+          dateOfBirth: p.dateOfBirth,
+          gender: p.gender,
+          maritalStatus: p.maritalStatus,
+          nationality: p.nationality,
+          stateOfOrigin: p.stateOfOrigin,
+          religion: p.religion,
+          employerOrBusinessName: p.employerOrBusinessName,
+        },
+        contactInformation: {
+          email: c.email,
+          phoneNumber: c.phoneNumber,
+          alternativePhoneNumber: c.alternativePhoneNumber,
+        },
         memberImage: form.memberImage,
-        addresses: form.addresses,
+        addresses: {
+          residentialAddress: {
+            address: form.addresses.residentialAddress.address,
+            city: form.addresses.residentialAddress.city,
+            state: form.addresses.residentialAddress.state,
+            country: form.addresses.residentialAddress.country,
+            postalCode: form.addresses.residentialAddress.postalCode,
+          },
+          businessAddress: {
+            address: form.addresses.businessAddress.address,
+            city: form.addresses.businessAddress.city,
+            state: form.addresses.businessAddress.state,
+            country: form.addresses.businessAddress.country,
+            postalCode: form.addresses.businessAddress.postalCode,
+          },
+        },
         familyInformation: {
-          ...form.familyInformation,
-          numberOfChildren: Number(form.familyInformation.numberOfChildren) || 0,
+          spouseName: form.familyInformation.spouseName,
+          spousePhoneNumber: form.familyInformation.spousePhoneNumber,
+          numberOfChildren:
+            Number(form.familyInformation.numberOfChildren) || 0,
+          dependants: form.familyInformation.dependants.map((d) => ({
+            name: d.name,
+            relationship: d.relationship,
+            dateOfBirth: d.dateOfBirth,
+          })),
         },
         identificationInformation: {
           bvn: id.bvn,
@@ -245,7 +304,6 @@ export default function RegisterTemplate() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -473,7 +531,11 @@ export default function RegisterTemplate() {
                   <Input
                     value={form.personalInformation.firstName}
                     onChange={(e) =>
-                      setField("personalInformation", "firstName", e.target.value)
+                      setField(
+                        "personalInformation",
+                        "firstName",
+                        e.target.value,
+                      )
                     }
                     placeholder="e.g. Adaeze"
                   />
@@ -482,7 +544,11 @@ export default function RegisterTemplate() {
                   <Input
                     value={form.personalInformation.middleName}
                     onChange={(e) =>
-                      setField("personalInformation", "middleName", e.target.value)
+                      setField(
+                        "personalInformation",
+                        "middleName",
+                        e.target.value,
+                      )
                     }
                     placeholder="e.g. Chiamaka"
                   />
@@ -491,7 +557,11 @@ export default function RegisterTemplate() {
                   <Input
                     value={form.personalInformation.lastName}
                     onChange={(e) =>
-                      setField("personalInformation", "lastName", e.target.value)
+                      setField(
+                        "personalInformation",
+                        "lastName",
+                        e.target.value,
+                      )
                     }
                     placeholder="e.g. Nwosu"
                   />
@@ -501,7 +571,11 @@ export default function RegisterTemplate() {
                     type="date"
                     value={form.personalInformation.dateOfBirth}
                     onChange={(e) =>
-                      setField("personalInformation", "dateOfBirth", e.target.value)
+                      setField(
+                        "personalInformation",
+                        "dateOfBirth",
+                        e.target.value,
+                      )
                     }
                   />
                 </Field>
@@ -547,7 +621,11 @@ export default function RegisterTemplate() {
                   <Input
                     value={form.personalInformation.nationality}
                     onChange={(e) =>
-                      setField("personalInformation", "nationality", e.target.value)
+                      setField(
+                        "personalInformation",
+                        "nationality",
+                        e.target.value,
+                      )
                     }
                     placeholder="e.g. Nigerian"
                   />
@@ -590,7 +668,10 @@ export default function RegisterTemplate() {
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field label="Employer / business name" className="sm:col-span-3">
+                <Field
+                  label="Employer / business name"
+                  className="sm:col-span-3"
+                >
                   <Input
                     value={form.personalInformation.employerOrBusinessName}
                     onChange={(e) =>
@@ -623,7 +704,11 @@ export default function RegisterTemplate() {
                   <Input
                     value={form.contactInformation.phoneNumber}
                     onChange={(e) =>
-                      setField("contactInformation", "phoneNumber", e.target.value)
+                      setField(
+                        "contactInformation",
+                        "phoneNumber",
+                        e.target.value,
+                      )
                     }
                     placeholder="e.g. 08123456789"
                   />
@@ -742,7 +827,11 @@ export default function RegisterTemplate() {
                     <Input
                       value={form.familyInformation.spouseName}
                       onChange={(e) =>
-                        setField("familyInformation", "spouseName", e.target.value)
+                        setField(
+                          "familyInformation",
+                          "spouseName",
+                          e.target.value,
+                        )
                       }
                       placeholder="e.g. Jane Doe"
                     />
@@ -861,7 +950,11 @@ export default function RegisterTemplate() {
                   <Input
                     value={form.emergencyContact.relationship}
                     onChange={(e) =>
-                      setField("emergencyContact", "relationship", e.target.value)
+                      setField(
+                        "emergencyContact",
+                        "relationship",
+                        e.target.value,
+                      )
                     }
                     placeholder="e.g. Brother"
                   />
@@ -870,7 +963,11 @@ export default function RegisterTemplate() {
                   <Input
                     value={form.emergencyContact.phoneNumber}
                     onChange={(e) =>
-                      setField("emergencyContact", "phoneNumber", e.target.value)
+                      setField(
+                        "emergencyContact",
+                        "phoneNumber",
+                        e.target.value,
+                      )
                     }
                     placeholder="e.g. 08035555555"
                   />
@@ -1021,13 +1118,28 @@ function StepPersonalPhoto({
   setMemberImage: (path: string) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+
   const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+
+  const closeCamera = useCallback(() => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setIsCameraOpen(false);
+  }, []);
 
   const openCamera = async () => {
+    setCameraError(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user" },
+        video: {
+          facingMode: { ideal: "environment" }, // back camera
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+        },
         audio: false,
       });
       streamRef.current = stream;
@@ -1039,29 +1151,73 @@ function StepPersonalPhoto({
         }
       });
     } catch (err) {
-      toast.add({
-        title: "Camera unavailable",
-        description:
-          err instanceof Error ? err.message : "Please allow camera access.",
-      });
+      const msg =
+        err instanceof Error ? err.message : "Please allow camera access.";
+      setCameraError(msg);
+      toast.add({ title: "Camera unavailable", description: msg });
     }
   };
 
-  const closeCamera = useCallback(() => {
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    setIsCameraOpen(false);
+  const capture = async () => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+
+    const w = video.videoWidth;
+    const h = video.videoHeight;
+    if (!w || !h) {
+      toast.add({
+        title: "Camera not ready",
+        description: "Please wait a moment and try again.",
+      });
+      return;
+    }
+
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, w, h);
+
+    const blob: Blob | null = await new Promise((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.92),
+    );
+    if (!blob) {
+      toast.add({ title: "Failed to capture photo" });
+      return;
+    }
+
+    const file = new File([blob], `member-${Date.now()}.jpg`, {
+      type: "image/jpeg",
+    });
+
+    setIsUploading(true);
+    try {
+      const url = await uploadMemberImage(file);
+      setMemberImage(url);
+      toast.add({
+        title: "Photo uploaded",
+        description: "The member photo has been attached to the record.",
+      });
+      closeCamera();
+    } catch (err) {
+      toast.add({
+        title: "Upload failed",
+        description: err instanceof Error ? err.message : "Please try again.",
+      });
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+    };
   }, []);
 
-  const capture = () => {
-    const placeholder = `cc://path/user/personal/image-${Date.now()}`;
-    setMemberImage(placeholder);
-    closeCamera();
-    toast.add({
-      title: "Photo captured",
-      description: "The member photo has been attached to the record.",
-    });
-  };
+  const hasUploaded = !!memberImage && memberImage.startsWith("http");
 
   return (
     <div>
@@ -1076,58 +1232,94 @@ function StepPersonalPhoto({
         This photo is saved to their profile.
       </p>
 
-      <div className="mt-4 flex flex-col gap-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-start">
-        <div className="grid h-28 w-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-200">
-          {memberImage ? (
-            <Check size={32} className="text-emerald-600" />
-          ) : (
-            <Camera size={32} className="text-slate-400" />
-          )}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap gap-2 text-[11px]">
-            {["Face the camera", "Good light", "No hat or glasses"].map(
-              (tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-600"
-                >
-                  {tag}
-                </span>
-              ),
+      {!isCameraOpen && (
+        <div className="mt-4 flex flex-col gap-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-start">
+          <div className="grid h-28 w-28 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-200">
+            {hasUploaded ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={memberImage}
+                alt="Member preview"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Camera size={32} className="text-slate-400" />
             )}
           </div>
-          <Button
-            onClick={isCameraOpen ? capture : openCamera}
-            className="mt-4 w-full gap-2 sm:w-auto"
-          >
-            <Camera size={15} />{" "}
-            {isCameraOpen
-              ? "Capture photo"
-              : memberImage
-                ? "Retake photo"
-                : "Open camera"}
-          </Button>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap gap-2 text-[11px]">
+              {["Face the camera", "Good light", "No hat or glasses"].map(
+                (tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-600"
+                  >
+                    {tag}
+                  </span>
+                ),
+              )}
+            </div>
+            <Button
+              onClick={openCamera}
+              disabled={isUploading}
+              className="mt-4 w-full gap-2 sm:w-auto"
+            >
+              {isUploading ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Camera size={15} />
+              )}
+              {isUploading
+                ? "Uploading…"
+                : hasUploaded
+                  ? "Retake photo"
+                  : "Open camera"}
+            </Button>
+            {hasUploaded && (
+              <p className="mt-2 text-xs text-emerald-600 flex items-center gap-1">
+                <Check size={12} /> Photo uploaded successfully
+              </p>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+
+      {cameraError && (
+        <p className="mt-3 text-xs text-rose-600">{cameraError}</p>
+      )}
 
       {isCameraOpen && (
         <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-black">
-          <video
-            ref={videoRef}
-            playsInline
-            muted
-            className="h-64 w-full object-cover"
-          />
+          <div className="relative w-full bg-black">
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              className="w-full max-h-[70vh] object-contain"
+            />
+            <canvas ref={canvasRef} className="hidden" />
+          </div>
           <div className="flex items-center justify-between gap-2 bg-white p-3">
             <button
+              type="button"
               onClick={closeCamera}
-              className="text-sm font-semibold text-slate-600 hover:underline"
+              disabled={isUploading}
+              className="flex items-center gap-1 text-sm font-semibold text-slate-600 hover:underline disabled:opacity-50"
             >
-              Cancel
+              <X size={14} /> Cancel
             </button>
-            <Button onClick={capture} className="gap-2">
-              <Camera size={15} /> Capture
+            <Button
+              type="button"
+              onClick={capture}
+              disabled={isUploading}
+              className="gap-2"
+            >
+              {isUploading ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <Camera size={15} />
+              )}
+              {isUploading ? "Uploading…" : "Capture photo"}
             </Button>
           </div>
         </div>

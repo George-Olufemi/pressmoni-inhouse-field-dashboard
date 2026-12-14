@@ -134,7 +134,6 @@ const StatCard = ({
   hint,
   icon,
   iconClass,
-  loading,
   action,
 }: {
   value: React.ReactNode;
@@ -142,17 +141,12 @@ const StatCard = ({
   hint?: string;
   icon: React.ReactNode;
   iconClass: string;
-  loading?: boolean;
   action?: React.ReactNode;
 }) => (
   <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
     <div className="flex items-start justify-between">
       <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-        {loading ? (
-          <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
-        ) : (
-          value
-        )}
+        {value}
       </h2>
       <span
         className={cn(
@@ -322,6 +316,14 @@ const PaymentTemplate = () => {
     });
   };
 
+  if (isLoadingPayments || isLoadingCommission || isLoadingMembers) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center gap-2 text-sm text-slate-500">
+        <Loader2 className="h-4 w-4 animate-spin" /> Loading payments…
+      </div>
+    );
+  }
+
   return (
     <div className="w-full space-y-6">
       {/* Header */}
@@ -337,7 +339,6 @@ const PaymentTemplate = () => {
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          loading={isLoadingCommission}
           value={formatCurrency(commissionData?.data?.totalCommission || 0)}
           label="Commission"
           icon={<CreditCard size={16} strokeWidth={2.5} />}
@@ -352,7 +353,6 @@ const PaymentTemplate = () => {
           }
         />
         <StatCard
-          loading={isLoadingPayments}
           value={payments.length}
           label="Transfers to match"
           hint="Received, not yet linked to a member"
@@ -360,7 +360,6 @@ const PaymentTemplate = () => {
           iconClass="bg-amber-100 text-amber-500"
         />
         <StatCard
-          loading={isLoadingPayments}
           value={formatCurrency(unmatchedTotal)}
           label="Unmatched amount"
           hint="Total of transfers waiting for you"
@@ -368,7 +367,6 @@ const PaymentTemplate = () => {
           iconClass="bg-slate-100 text-slate-600"
         />
         <StatCard
-          loading={isLoadingMembers}
           value={memberOptions.length}
           label="Members awaiting payment"
           hint="Available to match"
@@ -401,12 +399,7 @@ const PaymentTemplate = () => {
         </div>
 
         {/* States */}
-        {isLoadingPayments ? (
-          <div className="flex h-64 items-center justify-center text-slate-500">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading
-            payments...
-          </div>
-        ) : isPaymentsError ? (
+        {isPaymentsError ? (
           <div className="flex h-64 items-center justify-center text-sm text-slate-500">
             Could not load payments. Refresh the page to try again.
           </div>
@@ -592,47 +585,39 @@ const PaymentTemplate = () => {
                   <Command>
                     <CommandInput placeholder="Search by name or phone..." />
                     <CommandList>
-                      {isLoadingMembers ? (
-                        <div className="p-4 text-center text-sm text-slate-500">
-                          Loading members...
-                        </div>
-                      ) : (
-                        <>
-                          <CommandEmpty>No member found.</CommandEmpty>
-                          <CommandGroup>
-                            {memberOptions.map((member) => (
-                              <CommandItem
-                                key={member.id}
-                                value={`${member.name} ${member.phone}`}
-                                onSelect={() => {
-                                  setSelectedMemberId(member.id);
-                                  setIsComboboxOpen(false);
-                                }}
-                              >
-                                <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4 shrink-0",
-                                    selectedMemberId === member.id
-                                      ? "opacity-100"
-                                      : "opacity-0",
-                                  )}
-                                />
-                                <div className="flex min-w-0 flex-1 flex-col">
-                                  <span className="truncate">{member.name}</span>
-                                  <span className="truncate text-xs text-slate-400">
-                                    {[member.phone, member.business]
-                                      .filter(Boolean)
-                                      .join(" · ")}
-                                  </span>
-                                </div>
-                                <span className="ml-2 shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
-                                  {formatStatus(member.status)}
-                                </span>
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </>
-                      )}
+                      <CommandEmpty>No member found.</CommandEmpty>
+                      <CommandGroup>
+                        {memberOptions.map((member) => (
+                          <CommandItem
+                            key={member.id}
+                            value={`${member.name} ${member.phone}`}
+                            onSelect={() => {
+                              setSelectedMemberId(member.id);
+                              setIsComboboxOpen(false);
+                            }}
+                          >
+                            <Check
+                              className={cn(
+                                "mr-2 h-4 w-4 shrink-0",
+                                selectedMemberId === member.id
+                                  ? "opacity-100"
+                                  : "opacity-0",
+                              )}
+                            />
+                            <div className="flex min-w-0 flex-1 flex-col">
+                              <span className="truncate">{member.name}</span>
+                              <span className="truncate text-xs text-slate-400">
+                                {[member.phone, member.business]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </span>
+                            </div>
+                            <span className="ml-2 shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                              {formatStatus(member.status)}
+                            </span>
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
                     </CommandList>
                   </Command>
                 </PopoverContent>

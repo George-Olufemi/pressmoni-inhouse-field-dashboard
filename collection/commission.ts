@@ -22,6 +22,17 @@ export const getAllCommissions = async () => {
   }
 };
 
+export const getTotalWithdrawnAmount = async () => {
+  try {
+    const response = await api.get(
+      `/prm-gwy/in-house/payment-mgt/payment/v1.0/payment-record/totalWithdrawCommission`,
+    );
+    return response?.data;
+  } catch (error) {
+    throw new Error(getErrorMessage(error));
+  }
+};
+
 export const withdrawCommission = async (amount: string, accountNumber: string) => {
   try {
     const response = await api.post(

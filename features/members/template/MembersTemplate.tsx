@@ -326,7 +326,9 @@ export default function MembersTemplate() {
             {members.length} member{members.length !== 1 ? "s" : ""}
           </p>
         </div>
-        <Button>Register new member</Button>
+        <Button onClick={() => router.push("/spaces/register")}>
+          Register new member
+        </Button>
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-4">
@@ -445,9 +447,7 @@ export default function MembersTemplate() {
                   return (
                     <TableRow
                       key={m.id}
-                      onClick={() =>
-                        router.push(`/spaces/members/${m.id}`)
-                      }
+                      onClick={() => router.push(`/spaces/members/${m.id}`)}
                       className="cursor-pointer hover:bg-slate-50/40"
                     >
                       <TableCell>
