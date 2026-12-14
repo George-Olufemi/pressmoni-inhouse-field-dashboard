@@ -519,7 +519,7 @@ const PaymentTemplate = () => {
           else setIsMatchDialogOpen(true);
         }}
       >
-        <DialogContent className="overflow-hidden rounded-2xl border-0 p-0 sm:max-w-[480px]">
+        <DialogContent className="overflow-hidden rounded-2xl border-0 p-0 sm:max-w-120">
           <DialogHeader className="flex flex-row items-center justify-between p-6 pb-4">
             <DialogTitle className="text-xl font-bold text-slate-900">
               Match to member
@@ -653,7 +653,7 @@ const PaymentTemplate = () => {
         open={isDetailDrawerOpen}
         onOpenChange={setIsDetailDrawerOpen}
       >
-        <DrawerContent className="fixed inset-y-0 right-0 left-auto bottom-auto mt-0 h-full w-full rounded-none sm:w-[400px] sm:rounded-l-xl">
+        <DrawerContent className="fixed inset-y-0 right-0 left-auto bottom-auto mt-0 h-full w-full rounded-none sm:w-100 sm:rounded-l-xl">
           <div className="flex h-full w-full flex-col">
             <DrawerHeader className="border-b border-slate-100 px-6 py-4">
               <div className="flex items-center justify-between">
@@ -712,7 +712,7 @@ const PaymentTemplate = () => {
                     {detail.metadata.description && (
                       <div className="flex justify-between gap-4 pb-2">
                         <span className="text-slate-500">Description</span>
-                        <span className="max-w-[200px] text-right font-medium text-slate-900">
+                        <span className="max-w-50 text-right font-medium text-slate-900">
                           {detail.metadata.description}
                         </span>
                       </div>

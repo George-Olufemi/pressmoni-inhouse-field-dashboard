@@ -177,7 +177,7 @@ export default function Login() {
                   type="button"
                   onClick={() => setShowPassword((s) => !s)}
                   disabled={isPending}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--green)] disabled:opacity-50"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-brand disabled:opacity-50"
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
@@ -194,7 +194,7 @@ export default function Login() {
                 onClick={() => {
                   router.push("/forgotpassword");
                 }}
-                className="font-bold  text-[var(--green)] cursor-pointer"
+                className="font-bold  text-brand cursor-pointer"
               >
                 Forgot Password?
               </p>
@@ -230,7 +230,7 @@ export default function Login() {
 
           <p className="mt-6 text-center text-xs text-slate-400">
             Protected by enterprise-grade security ·{" "}
-            <a className="font-semibold text-[var(--green)]" href="#support">
+            <a className="font-semibold text-brand" href="#support">
               Contact support
             </a>
           </p>

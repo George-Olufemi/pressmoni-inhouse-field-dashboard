@@ -332,7 +332,7 @@ export default function MembersTemplate() {
       </section>
 
       <section className="rounded-xl border border-slate-200 bg-white p-4">
-        <div className="flex items-center gap-3 overflow-x-auto whitespace-nowrap [scrollbar-width:thin]">
+        <div className="flex items-center gap-3 overflow-x-auto whitespace-nowrap scrollbar-thin">
           {/* Search */}
           <label className="flex h-10 w-64 shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-slate-400 md:w-80 lg:w-96">
             <Search size={16} />
