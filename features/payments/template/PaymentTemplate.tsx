@@ -652,7 +652,7 @@ const PaymentTemplate = () => {
             )}
 
             <Button
-              className="h-12 w-full rounded-xl bg-[#86efac] text-base font-semibold text-slate-600 hover:bg-[#4ade80] hover:text-slate-700 disabled:opacity-50"
+              className="w-full"
               disabled={!selectedMemberId || updateStatusMutation.isPending}
               onClick={handleConfirmMatch}
             >
