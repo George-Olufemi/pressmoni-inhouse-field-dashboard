@@ -19,6 +19,7 @@ export const PORTAL_ACCESS_ROLES = new Set([
   "superadmin",
   "tech",
   "manager",
+  "customer-service"
 ]);
 
 export function normaliseRole(role: string | undefined | null): string {
