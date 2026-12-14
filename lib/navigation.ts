@@ -16,10 +16,13 @@ export const nav: NavItem[] = [
 
 export const PORTAL_ACCESS_ROLES = new Set([
   "field-officer",
+  "field-agent",
   "superadmin",
   "tech",
   "manager",
-  "customer-service"
+  "customer-service",
+  "credit-officer",
+  "receptionist",
 ]);
 
 export function normaliseRole(role: string | undefined | null): string {
