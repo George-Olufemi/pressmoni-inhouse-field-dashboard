@@ -1,9 +1,7 @@
-import React from 'react'
+import PaymentTemplate from "@/features/payments/template/PaymentTemplate";
 
 const PaymentsModule = () => {
-  return (
-    <div>PaymentsModule</div>
-  )
-}
+  return <PaymentTemplate />;
+};
 
-export default PaymentsModule
+export default PaymentsModule;

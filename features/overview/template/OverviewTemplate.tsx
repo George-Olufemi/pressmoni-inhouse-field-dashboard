@@ -245,7 +245,6 @@ export default function OverviewTemplate() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <section className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl lg:text-3xl">
@@ -264,7 +263,6 @@ export default function OverviewTemplate() {
         </Button>
       </section>
 
-      {/* Stat cards — 1 col on mobile, 2 on sm, 4 on xl */}
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <StatCard
           value={String(overview.totalMembers)}
@@ -296,9 +294,7 @@ export default function OverviewTemplate() {
         />
       </section>
 
-      {/* Main grid — stacks below lg */}
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr] lg:gap-5">
-        {/* Recent registrations */}
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 p-4 sm:p-5">
             <div className="min-w-0">
@@ -370,7 +366,6 @@ export default function OverviewTemplate() {
           </div>
         </section>
 
-        {/* Right column — stacks below lg */}
         <div className="space-y-4 lg:space-y-5">
           {/* Recent activity chart */}
           <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
@@ -432,7 +427,6 @@ export default function OverviewTemplate() {
             )}
           </section>
 
-          {/* Needs attention */}
           <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-slate-900">

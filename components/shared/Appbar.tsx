@@ -29,7 +29,9 @@ import {
   Loader2,
   UserRoundPlus,
   Map,
-  UserCog
+  UserCog,
+  CircleDollarSign,
+  HandCoins,
 } from "lucide-react";
 
 const icons: Record<
@@ -39,6 +41,8 @@ const icons: Record<
   overview: LayoutDashboard,
   register: UserRoundPlus,
   members: Users,
+  payments: CircleDollarSign,
+  commission: HandCoins,
   coverage: Map,
   profile: UserCog,
 };
@@ -116,7 +120,13 @@ function AppBarContent() {
         <button className="text-slate-700 lg:hidden">
           <Menu size={20} />
         </button>
-        <Image height={200} width={200} alt="Pressmoni Logo" src={logo} priority />
+        <Image
+          height={200}
+          width={200}
+          alt="Pressmoni Logo"
+          src={logo}
+          priority
+        />
         <button className="hidden h-11 min-w-48 flex-col items-start rounded-lg border border-slate-200 bg-slate-50 px-5 py-1.5 md:flex">
           <small className="text-[9px] uppercase text-slate-500">
             Active facility

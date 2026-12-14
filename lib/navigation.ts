@@ -8,6 +8,8 @@ export const nav: NavItem[] = [
   { id: "overview", label: "Overview", href: "/spaces" },
   { id: "register", label: "Register new member", href: "/spaces/register" },
   { id: "members", label: "Members", href: "/spaces/members" },
+  { id: "payments", label: "Payments", href: "/spaces/payments" },
+  { id: "commission", label: "Commission", href: "/spaces/commission" },
   { id: "coverage", label: "My Coverage", href: "/spaces/coverage" },
   { id: "profile", label: "Profile", href: "/spaces/profile" },
 ];
