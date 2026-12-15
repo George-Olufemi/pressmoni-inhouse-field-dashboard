@@ -30,11 +30,11 @@ export const metadata: Metadata = {
     "PressMoni Inhouse Field Officer Dashboard. Manage your workforce operations with ease. Attendance, people and workplace operations — brought together in PressMoni Operations Portal.",
   icons: {
     icon: [
-      { url: "/favicon.png", type: "image/png", sizes: "64x64" },
+      { url: "/pressmoni.png", type: "image/png", sizes: "64x64" },
     ],
-    shortcut: "/favicon.png",
+    shortcut: "/pressmoni.png",
     apple: [
-      { url: "/favicon.png", type: "image/png", sizes: "180x180" },
+      { url: "/pressmoni.png", type: "image/png", sizes: "180x180" },
     ],
   },
 };
