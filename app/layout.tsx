@@ -3,13 +3,14 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next"
 
 // queryclient
 import ReactQueryClientProvider from "@/provider/ReactQueryClientProvider";
 
 // components
 import { Toaster } from "@/components/ui/toast";
-// import DisableInspect from "@/components/shared/DisableInspect";
+import DisableInspect from "@/components/shared/DisableInspect";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -54,7 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <ReactQueryClientProvider>
           <Toaster />
-          {/* <DisableInspect /> */}
+          <DisableInspect />
           {children}
         </ReactQueryClientProvider>
       </body>
